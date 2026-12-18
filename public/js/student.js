@@ -151,7 +151,7 @@ function questionInput(q, i, value) {
       )}
     </div>`;
   }
-  return html`<input type="text" name="q${i}" value="${value ?? ""}" maxlength="500" placeholder="Javobingizni yozing" autocomplete="off" aria-label="${i + 1}-savol javobi">`;
+  return html`<input type="text" name="q${i}" value="${value ?? ""}" maxlength="500" placeholder="Javobingizni yozing" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${i + 1}-savol javobi">`;
 }
 
 export async function takeView(assignmentId) {
@@ -171,7 +171,16 @@ export async function takeView(assignmentId) {
         <p class="muted">${a.className} · ${a.questions.length} savol · ${formatPoints(a.maxScore)} ball · ${dueLabel(a.dueDate, a.closed)}</p>
       </div>
     </div>
-    ${a.description ? html`<div class="card pre-wrap" style="margin-bottom:1rem">${a.description}</div>` : ""}`;
+    ${a.description ? html`<div class="card pre-wrap" style="margin-bottom:1rem">${a.description}</div>` : ""}
+    ${a.vocabulary
+      ? html`<div class="notice notice-primary">
+          <div>
+            <strong>📖 ${a.vocabulary.words.length} ta so'z</strong>
+            <div class="small">Testdan oldin so'zlarni kartochkalarda yodlab oling.</div>
+          </div>
+          <a class="btn btn-sm" href="#/assignment/${a.id}/study">Yodlash</a>
+        </div>`
+      : ""}`;
 
   if (a.closed) {
     return render(root, html`${header}<div class="empty">Bu vazifani topshirish muddati tugagan.</div>`);

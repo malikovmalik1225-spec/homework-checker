@@ -38,6 +38,7 @@ router.get("/:id", async (req, res) => {
     mark: percentToMark(percent),
     submittedAt: submission.createdAt,
     showCorrect,
+    hasStudy: Boolean(assignment.vocabulary?.study && assignment.vocabulary.words?.length),
     items: assignment.questions.map((q, i) => ({
       type: q.type,
       text: q.text,

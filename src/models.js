@@ -9,6 +9,8 @@ const userSchema = new Schema(
     username: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true },
     role: { type: String, enum: ["teacher", "student"], required: true },
+    // Parol o'zgarganda oshiriladi: eski tokenlar (boshqa qurilmalardagi kirishlar) bekor bo'ladi.
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
@@ -36,6 +38,16 @@ const questionSchema = new Schema(
   { _id: false }
 );
 
+const vocabularySchema = new Schema(
+  {
+    leftLang: { type: String, default: "" },
+    rightLang: { type: String, default: "" },
+    study: { type: Boolean, default: true }, // o'quvchi so'zlarni kartochkalarda yodlay oladimi
+    words: [{ _id: false, left: [String], right: [String] }],
+  },
+  { _id: false }
+);
+
 const assignmentSchema = new Schema(
   {
     class: { type: ObjectId, ref: "Class", required: true, index: true },
@@ -45,6 +57,7 @@ const assignmentSchema = new Schema(
     dueDate: { type: Date, default: null },
     showAnswers: { type: Boolean, default: true },
     questions: { type: [questionSchema], required: true },
+    vocabulary: { type: vocabularySchema, default: null },
   },
   { timestamps: true }
 );

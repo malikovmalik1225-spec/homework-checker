@@ -1,6 +1,6 @@
 import { api } from "./api.js";
 import {
-  html, render, app, toast, confirmDialog, promptDialog, showError, errorView,
+  html, render, app, toast, confirmDialog, promptDialog, alertDialog, showError, errorView,
   formatDate, dueLabel, formatPoints, markPill, LETTERS,
 } from "./ui.js";
 import { navigate, isIOS, isStandalone } from "./app.js";
@@ -105,6 +105,7 @@ export async function classView(classId) {
       </div>
       <div class="btn-row">
         <a class="btn" href="#/class/${cls.id}/new">+ Yangi vazifa</a>
+        <a class="btn btn-ghost" href="#/class/${cls.id}/new-vocab">📖 Lug'at testi</a>
         <button type="button" class="btn btn-ghost" id="rename">Nomini o'zgartirish</button>
         <button type="button" class="btn btn-danger" id="delete">O'chirish</button>
       </div>
@@ -154,7 +155,10 @@ export async function classView(classId) {
                   <div class="title">${s.fullName}</div>
                   <div class="meta">@${s.username}</div>
                 </div>
-                <button type="button" class="btn btn-danger btn-sm" data-remove="${s.id}" data-name="${s.fullName}">Chiqarish</button>
+                <div class="btn-row" style="flex-wrap:nowrap">
+                  <button type="button" class="btn btn-ghost btn-sm" data-reset="${s.id}" data-name="${s.fullName}">Parolni tiklash</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-remove="${s.id}" data-name="${s.fullName}">Chiqarish</button>
+                </div>
               </div>`
             )}
           </div>`
@@ -199,6 +203,30 @@ export async function classView(classId) {
       showError(error);
     }
   });
+
+  root.querySelectorAll("[data-reset]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      const ok = await confirmDialog({
+        title: "Parolni tiklaysizmi?",
+        message: `${btn.dataset.name} uchun yangi parol yaratiladi. Eski parol va barcha qurilmalardagi kirishlar bekor bo'ladi.`,
+        okText: "Yangi parol yaratish",
+      });
+      if (!ok) return;
+      try {
+        const { username, password } = await api(`/classes/${cls.id}/students/${btn.dataset.reset}/reset-password`, { method: "POST" });
+        await alertDialog({
+          title: "Yangi parol tayyor",
+          body: html`<p class="muted">Buni o'quvchiga ayting. Kirgandan keyin u parolni o'zgartirishi mumkin (yuqoridagi ismini bosib).</p>
+            <div class="credentials">
+              <div><span class="muted small">Login</span><strong>${username}</strong></div>
+              <div><span class="muted small">Parol</span><strong class="mono">${password}</strong></div>
+            </div>`,
+        });
+      } catch (error) {
+        showError(error);
+      }
+    })
+  );
 
   root.querySelectorAll("[data-remove]").forEach((btn) =>
     btn.addEventListener("click", async () => {
@@ -282,6 +310,7 @@ export async function resultsView(assignmentId) {
       </div>
       <div class="btn-row">
         <a class="btn btn-ghost" href="#/assignment/${a.id}/edit">Tahrirlash</a>
+        ${a.vocabulary ? html`<a class="btn btn-ghost" href="#/assignment/${a.id}/study">📖 Kartochkalar</a>` : ""}
         <button type="button" class="btn btn-ghost" id="csv" ${done.length ? "" : "disabled"}>Excel (CSV)</button>
         <button type="button" class="btn btn-danger" id="delete">O'chirish</button>
       </div>

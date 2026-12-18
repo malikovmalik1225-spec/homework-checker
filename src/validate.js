@@ -51,6 +51,39 @@ function parseQuestions(raw) {
   });
 }
 
+const MAX_VARIANTS = 10;
+
+function parseVariants(raw, message) {
+  const list = (Array.isArray(raw) ? raw : []).map((v) => str(v).trim()).filter(Boolean);
+  if (list.length === 0 || list.length > MAX_VARIANTS) throw badRequest(message);
+  if (list.some((v) => v.length > 200)) throw badRequest("Lug'atdagi so'z juda uzun");
+  return list;
+}
+
+// Lug'at (so'zlar ro'yxati) — ixtiyoriy. Kartochkalarda yodlash uchun saqlanadi.
+function parseVocabulary(raw) {
+  if (raw == null) return null;
+  const words = Array.isArray(raw.words) ? raw.words : [];
+  if (words.length === 0) return null;
+  if (words.length > MAX_QUESTIONS) throw badRequest(`Lug'atda ${MAX_QUESTIONS} tadan ko'p so'z bo'lmasin`);
+  return {
+    leftLang: str(raw.leftLang).trim().slice(0, 30),
+    rightLang: str(raw.rightLang).trim().slice(0, 30),
+    study: raw.study !== false,
+    words: words.map((w, i) => ({
+      left: parseVariants(w?.left, `Lug'atdagi ${i + 1}-so'z bo'sh`),
+      right: parseVariants(w?.right, `Lug'atdagi ${i + 1}-so'z tarjimasi bo'sh`),
+    })),
+  };
+}
+
+function parsePassword(value) {
+  const password = str(value);
+  if (password.length < 6) throw badRequest("Parol kamida 6 ta belgidan iborat bo'lsin");
+  if (password.length > 100) throw badRequest("Parol juda uzun");
+  return password;
+}
+
 function parseAssignment(body) {
   const title = requireText(body?.title, "Vazifa nomini yozing", 200);
   const description = str(body?.description).trim().slice(0, 5000);
@@ -65,6 +98,7 @@ function parseAssignment(body) {
     dueDate,
     showAnswers: body?.showAnswers !== false,
     questions: parseQuestions(body?.questions),
+    vocabulary: parseVocabulary(body?.vocabulary),
   };
 }
 
@@ -97,4 +131,13 @@ function sameStructure(oldQuestions, newQuestions) {
   );
 }
 
-module.exports = { str, requireText, parseQuestions, parseAssignment, parseAnswers, sameStructure };
+module.exports = {
+  str,
+  requireText,
+  parseQuestions,
+  parseVocabulary,
+  parsePassword,
+  parseAssignment,
+  parseAnswers,
+  sameStructure,
+};

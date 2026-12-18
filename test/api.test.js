@@ -184,6 +184,55 @@ test("API: o'qituvchi va o'quvchi ish jarayoni", { skip: !BASE_URI && "TEST_MONG
   assert.equal((await call("GET", `/api/assignments/${aid}`, { token: T })).status, 404);
   assert.equal(await mongoose.model("Submission").countDocuments(), 0);
 
+  // Lug'at: o'qituvchi ruxsat bersa o'quvchi so'zlarni ko'radi, aks holda yo'q
+  const cls2 = (await call("POST", "/api/classes", { token: T, body: { name: "Ingliz tili" } })).data;
+  await call("POST", "/api/classes/join", { token: S1, body: { code: cls2.code } });
+  const vocabBody = {
+    classId: cls2.id,
+    title: "Unit 5",
+    questions: [{ type: "short", text: "«apple» so'zini o'zbek tiliga tarjima qiling", acceptedAnswers: ["olma"] }],
+    vocabulary: { leftLang: "ingliz", rightLang: "o'zbek", study: true, words: [{ left: ["apple"], right: ["olma", " "] }] },
+  };
+  const vocabAssignment = await call("POST", "/api/assignments", { token: T, body: vocabBody });
+  assert.equal(vocabAssignment.status, 201);
+  assert.deepEqual(vocabAssignment.data.vocabulary.words, [{ left: ["apple"], right: ["olma"] }]);
+  const vid = vocabAssignment.data.id;
+  assert.deepEqual((await call("GET", `/api/assignments/${vid}`, { token: S1 })).data.vocabulary.words[0].right, ["olma"]);
+  const vsub = await call("POST", `/api/assignments/${vid}/submit`, { token: S1, body: { answers: ["Olma"] } });
+  assert.equal(vsub.data.percent, 100);
+  assert.equal((await call("GET", `/api/submissions/${vsub.data.id}`, { token: S1 })).data.hasStudy, true);
+  const noStudy = await call("PUT", `/api/assignments/${vid}`, {
+    token: T,
+    body: { ...vocabBody, vocabulary: { ...vocabBody.vocabulary, study: false } },
+  });
+  assert.equal(noStudy.status, 200);
+  assert.equal((await call("GET", `/api/assignments/${vid}`, { token: S1 })).data.vocabulary, null);
+  assert.equal((await call("GET", `/api/assignments/${vid}`, { token: T })).data.vocabulary.study, false);
+  assert.equal((await call("GET", `/api/submissions/${vsub.data.id}`, { token: S1 })).data.hasStudy, false);
+  const badVocab = { ...vocabBody, vocabulary: { words: [{ left: ["x"], right: [] }] } };
+  assert.equal((await call("POST", "/api/assignments", { token: T, body: badVocab })).status, 400);
+
+  // Parolni tiklash (o'qituvchi) va o'zgartirish (o'zi)
+  const s1Id = (await call("GET", "/api/auth/me", { token: S1 })).data.user.id;
+  assert.equal((await call("POST", `/api/classes/${cls2.id}/students/${s1Id}/reset-password`, { token: T2 })).status, 404);
+  assert.equal((await call("POST", `/api/classes/${cls2.id}/students/${s1Id}/reset-password`, { token: S1 })).status, 403);
+  const reset = await call("POST", `/api/classes/${cls2.id}/students/${s1Id}/reset-password`, { token: T });
+  assert.equal(reset.status, 200);
+  assert.equal(reset.data.username, "aziz");
+  assert.match(reset.data.password, /^[a-z2-9]{8}$/);
+  assert.equal((await call("GET", "/api/auth/me", { token: S1 })).status, 401, "eski token bekor bo'ladi");
+  assert.equal((await call("POST", "/api/auth/login", { body: { username: "aziz", password: "secret1" } })).status, 401);
+  const relogin = await call("POST", "/api/auth/login", { body: { username: "aziz", password: reset.data.password } });
+  assert.equal(relogin.status, 200);
+  const S1b = relogin.data.token;
+  assert.equal((await call("POST", "/api/auth/password", { token: S1b, body: { currentPassword: "wrong!!", newPassword: "newpass1" } })).status, 400);
+  assert.equal((await call("POST", "/api/auth/password", { token: S1b, body: { currentPassword: reset.data.password, newPassword: "123" } })).status, 400);
+  const changed = await call("POST", "/api/auth/password", { token: S1b, body: { currentPassword: reset.data.password, newPassword: "newpass1" } });
+  assert.equal(changed.status, 200);
+  assert.equal((await call("GET", "/api/auth/me", { token: S1b })).status, 401);
+  assert.equal((await call("GET", "/api/auth/me", { token: changed.data.token })).status, 200);
+  assert.equal((await call("POST", "/api/auth/login", { body: { username: "aziz", password: "newpass1" } })).status, 200);
+
   // Boshqa manzillar
   assert.equal((await call("GET", "/api/nope")).status, 404);
   const page = await call("GET", "/some/page");

@@ -42,7 +42,18 @@ function teacherView(a) {
       ...(q.type === "choice" ? { options: q.options, correctOption: q.correctOption } : {}),
       ...(q.type === "short" ? { acceptedAnswers: q.acceptedAnswers } : {}),
     })),
+    vocabulary: vocabularyView(a.vocabulary),
     createdAt: a.createdAt,
+  };
+}
+
+function vocabularyView(v) {
+  if (!v || !v.words?.length) return null;
+  return {
+    leftLang: v.leftLang,
+    rightLang: v.rightLang,
+    study: v.study,
+    words: v.words.map((w) => ({ left: [...w.left], right: [...w.right] })),
   };
 }
 
@@ -62,6 +73,8 @@ function studentView(a) {
       points: q.points,
       ...(q.type === "choice" ? { options: q.options } : {}),
     })),
+    // O'qituvchi ruxsat bergan bo'lsa, so'zlar kartochkada yodlash uchun beriladi.
+    vocabulary: a.vocabulary?.study ? vocabularyView(a.vocabulary) : null,
   };
 }
 

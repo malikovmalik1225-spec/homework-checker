@@ -40,7 +40,7 @@ export function render(el, content) {
 
 export const app = () => document.getElementById("app");
 
-export const LETTERS = "ABCDEF";
+export { LETTERS } from "./generators.js";
 
 const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
 const pad = (n) => String(n).padStart(2, "0");
@@ -80,9 +80,10 @@ export function toast(message, { error = false } = {}) {
   toastTimer = setTimeout(() => el.classList.remove("show"), error ? 4500 : 2800);
 }
 
-function openDialog(content, setup) {
+export function openDialog(content, setup, { className = "" } = {}) {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
+    if (className) dialog.className = className;
     dialog.innerHTML = toHtml(content);
     document.body.append(dialog);
     let result = null;
@@ -117,6 +118,17 @@ export function confirmDialog({ title, message, okText = "Ha", cancelText = "Bek
       });
     }
   ).then(Boolean);
+}
+
+export function alertDialog({ title, body, okText = "Tushunarli" }) {
+  return openDialog(
+    html`<form method="dialog" class="dialog-body">
+      <h2>${title}</h2>
+      ${body}
+      <div class="dialog-actions"><button type="submit" class="btn">${okText}</button></div>
+    </form>`,
+    () => {}
+  );
 }
 
 export function promptDialog({ title, label, value = "", placeholder = "", okText = "Saqlash", hint = "", multiline = false }) {

@@ -76,7 +76,6 @@ p { margin: 0 0 .75rem; }
 }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--text); text-decoration: none; }
 .topbar-actions { display: flex; align-items: center; gap: .4rem; min-width: 0; }
-.user-chip { color: var(--muted); font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
 .offline-banner { background: var(--warning-soft); color: var(--warning); text-align: center; padding: .4rem 1rem; font-size: .9rem; }
 
 .container { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 4rem; outline: none; }
@@ -260,11 +259,86 @@ dialog::backdrop { background: rgb(10 14 24 / 50%); }
 @media (max-width: 600px) {
   h1 { font-size: 1.35rem; }
   .container { padding-top: 1rem; }
-  .user-chip { display: none; }
   .brand span { display: none; }
   .mark-circle { width: 72px; height: 72px; font-size: 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+}
+
+/* ---------- Akkaunt ---------- */
+.account-btn {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .2rem .65rem .2rem .2rem;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+}
+.account-btn:hover { background: var(--surface-2); }
+.account-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.account-name { max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, #4f7cff, #2a48c4); color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .02em;
+}
+.avatar-lg { width: 52px; height: 52px; font-size: 1.1rem; }
+.account-head { display: flex; align-items: center; gap: .85rem; }
+.account-section { border-top: 1px solid var(--border); padding-top: .85rem; }
+.account-section summary { cursor: pointer; font-weight: 600; }
+
+/* ---------- Ogohlantirish bloklari ---------- */
+.notice {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+  margin-bottom: 1rem; padding: .85rem 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+}
+.notice-warning { background: var(--warning-soft); border-color: color-mix(in srgb, var(--warning) 35%, transparent); }
+.notice-warning, .notice-warning * { color: var(--text); }
+.notice-primary { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 30%, transparent); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .06em; }
+.credentials { display: grid; gap: .6rem; padding: .9rem 1rem; background: var(--surface-2); border-radius: var(--radius-sm); }
+.credentials > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.credentials strong { font-size: 1.15rem; }
+.btn-icon { min-width: 36px; padding-left: .5rem; padding-right: .5rem; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-success:hover { background: color-mix(in srgb, var(--success) 85%, #000); }
+dialog.wide { width: min(640px, calc(100vw - 2rem)); }
+.grid-2.tight { gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.vocab-status { font-size: .9rem; min-height: 1.4em; line-height: 1.5; }
+.vocab-card { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+
+/* ---------- Lug'at kartochkalari ---------- */
+.study-direction { min-width: 280px; }
+.study-progress { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: center; margin-bottom: 1rem; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.study-progress .bar > span { background: var(--success); transition: width .3s; }
+.flashcard-wrap { position: relative; }
+.flashcard {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  width: 100%; min-height: 260px; padding: 2rem 1.25rem;
+  font: inherit; color: var(--text); text-align: center; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
+  transition: transform .18s ease, border-color .18s;
+}
+.flashcard:hover { border-color: var(--primary); }
+.flashcard:active { transform: scale(.99); }
+.flashcard:focus-visible { outline: none; box-shadow: var(--focus); }
+.flashcard.is-flipped { background: linear-gradient(180deg, var(--surface) 0%, var(--primary-soft) 140%); animation: fc-flip .22s ease; }
+@keyframes fc-flip { from { transform: rotateX(12deg) scale(.98); opacity: .6; } to { transform: none; opacity: 1; } }
+.fc-lang { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.fc-word { font-size: clamp(1.7rem, 6vw, 2.6rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.fc-translation { font-size: clamp(1.3rem, 4.5vw, 1.9rem); font-weight: 700; color: var(--primary); overflow-wrap: anywhere; }
+.fc-divider { width: 48px; height: 3px; margin: .6rem 0 .4rem; border-radius: 2px; background: var(--border); }
+.fc-hint { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
+.fc-speak { position: absolute; top: .75rem; right: .75rem; }
+.study-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
+.study-actions .btn { min-height: 52px; font-size: 1.02rem; }
+.study-keys { text-align: center; margin-top: .75rem; }
+.study-done { text-align: center; padding: 2.5rem 1.25rem; }
+.study-done-icon { font-size: 3rem; line-height: 1; margin-bottom: .5rem; }
+@media (hover: none) { .study-keys { display: none; } }
+@media (max-width: 600px) {
+  .account-name { display: none; }
+  .account-btn { padding: .2rem; }
+  .study-direction { min-width: 0; width: 100%; }
 }

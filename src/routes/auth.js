@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const { rateLimit } = require("express-rate-limit");
 const { User, Class } = require("../models");
 const { badRequest, conflict, HttpError } = require("../errors");
-const { str, requireText } = require("../validate");
+const { str, requireText, parsePassword } = require("../validate");
 const { signToken, requireAuth, publicUser } = require("../auth");
 
 const router = express.Router();
@@ -28,9 +28,7 @@ function parseUsername(value) {
 router.post("/register", authLimiter, async (req, res) => {
   const fullName = requireText(req.body?.fullName, "Ism-familiyangizni yozing", 100);
   const username = parseUsername(req.body?.username);
-  const password = str(req.body?.password);
-  if (password.length < 6) throw badRequest("Parol kamida 6 ta belgidan iborat bo'lsin");
-  if (password.length > 100) throw badRequest("Parol juda uzun");
+  const password = parsePassword(req.body?.password);
   const role = req.body?.role;
   if (role !== "teacher" && role !== "student") throw badRequest("O'qituvchi yoki o'quvchi ekanligingizni tanlang");
 
@@ -68,6 +66,18 @@ router.post("/login", authLimiter, async (req, res) => {
 
 router.get("/me", requireAuth, (req, res) => {
   res.json({ user: publicUser(req.user) });
+});
+
+// O'z parolini o'zgartirish. Boshqa qurilmalardagi kirishlar bekor bo'ladi, shu qurilma yangi token oladi.
+router.post("/password", authLimiter, requireAuth, async (req, res) => {
+  const user = await User.findById(req.user._id);
+  if (!(await bcrypt.compare(str(req.body?.currentPassword), user.password))) {
+    throw badRequest("Hozirgi parol noto'g'ri");
+  }
+  user.password = await bcrypt.hash(parsePassword(req.body?.newPassword), 10);
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
+  await user.save();
+  res.json({ token: signToken(user), user: publicUser(user) });
 });
 
 module.exports = router;

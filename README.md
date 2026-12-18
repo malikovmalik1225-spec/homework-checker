@@ -14,12 +14,20 @@ Telefon (Android, iPhone) va laptopga (Windows, Mac) ilova sifatida o'rnatiladi 
 - Natijalarni Excel'ga (CSV) yuklab oladi
 - Javob kalitida xato bo'lsa tuzatadi — topshirilgan barcha ishlar avtomatik qayta tekshiriladi
 - O'quvchiga vazifani qayta topshirishga ruxsat beradi
+- O'quvchi parolini unutsa, bir tugma bilan yangi parol beradi
+
+**Lug'at (so'z yodlash)**
+- O'qituvchi so'zlar ro'yxatini yopishtiradi: `apple - olma`, `to run - yugurmoq, chopmoq` yoki Excel'dan ikki ustun
+- Ilova o'zi test tuzadi: o'quvchi tarjimani **yozadi** yoki **variantdan tanlaydi**; yo'nalish: so'z → tarjima, tarjima → so'z yoki aralash
+- 13 ta til: ingliz, rus, nemis, fransuz, arab, turk, koreys, xitoy, yapon, ispan, qozoq, tojik, o'zbek
+- O'quvchi testdan oldin so'zlarni **kartochkalarda yodlaydi** («Bilaman» / «Bilmayman» — bilinmagan so'z yana chiqadi), talaffuzini eshitadi
 
 **O'quvchi**
 - Login-parol bilan kiradi, sinf kodi orqali sinfga qo'shiladi
 - Vazifalarini ko'radi: bajarilmagan, tekshirilgan, muddati o'tgan
 - Javoblari qurilmada saqlanib turadi (ilova yopilsa ham yo'qolmaydi)
 - Topshirgan zahoti bahosini va qaysi savolda xato qilganini ko'radi
+- O'z parolini o'zgartiradi (boshqa qurilmalardagi kirishlar bekor bo'ladi)
 
 **Tekshirish qoidalari (qisqa javob)**
 - Katta-kichik harf, ortiqcha bo'sh joy farq qilmaydi; `oʻ`, `o‘`, `o'` bir xil hisoblanadi
@@ -62,7 +70,7 @@ O'rnatilgan ilova alohida oynada ochiladi va ekranda ikonkasi bo'ladi. Yangilani
 ## Testlar
 
 ```bash
-npm test                                              # tekshirish qoidalari
+npm test                                              # tekshirish qoidalari va savol generatorlari
 TEST_MONGODB_URI=mongodb://127.0.0.1:27017 npm test   # + to'liq API testi (MongoDB kerak)
 ```
 
@@ -76,6 +84,7 @@ src/validate.js        kiruvchi ma'lumotlarni tekshirish
 src/models.js          MongoDB modellari: User, Class, Assignment, Submission
 src/routes/            API: auth, classes, assignments, submissions
 public/                ilova (HTML, CSS, JS), manifest, service worker, ikonkalar
+public/js/generators.js  javoblar kaliti va lug'atdan savollar yaratish
 test/                  testlar
 ```
 

@@ -33,7 +33,10 @@ export async function submissionView(submissionId) {
         <h1>${isTeacher ? s.student?.fullName || "O'quvchi" : "Natijangiz"}</h1>
         <p class="muted">${s.assignment.title} · ${s.assignment.className}</p>
       </div>
-      ${isTeacher ? html`<button type="button" class="btn btn-ghost" id="allow-retry">Qayta topshirishga ruxsat</button>` : ""}
+      <div class="btn-row">
+        ${s.hasStudy ? html`<a class="btn btn-ghost" href="#/assignment/${s.assignment.id}/study">📖 So'zlarni takrorlash</a>` : ""}
+        ${isTeacher ? html`<button type="button" class="btn btn-ghost" id="allow-retry">Qayta topshirishga ruxsat</button>` : ""}
+      </div>
     </div>
 
     <div class="card score-hero">

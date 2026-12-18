@@ -1,9 +1,10 @@
 import { api, session } from "./api.js";
-import { html, render, app, toast, withBusy } from "./ui.js";
+import { html, render, app, toast, withBusy, openDialog } from "./ui.js";
 import * as teacher from "./teacher.js";
 import * as student from "./student.js";
 import { editorView } from "./editor.js";
 import { submissionView } from "./submission.js";
+import { studyView } from "./study.js";
 
 // ---------- Marshrutlash (#/...) ----------
 
@@ -24,8 +25,10 @@ function matchRoute(path) {
   if (a === "login" || a === "register") return { name: a };
   if (a === "class" && id && !sub) return { name: "class", id };
   if (a === "class" && id && sub === "new") return { name: "new-assignment", id };
+  if (a === "class" && id && sub === "new-vocab") return { name: "new-vocab", id };
   if (a === "assignment" && id && !sub) return { name: "assignment", id };
   if (a === "assignment" && id && sub === "edit") return { name: "edit-assignment", id };
+  if (a === "assignment" && id && sub === "study") return { name: "study", id };
   if (a === "submission" && id && !sub) return { name: "submission", id };
   return { name: "not-found" };
 }
@@ -53,6 +56,10 @@ async function route() {
       return isTeacher ? teacher.classView(r.id) : student.classView(r.id);
     case "new-assignment":
       return isTeacher ? editorView({ classId: r.id }) : navigate("#/");
+    case "new-vocab":
+      return isTeacher ? editorView({ classId: r.id, vocab: true }) : navigate("#/");
+    case "study":
+      return studyView(r.id);
     case "edit-assignment":
       return isTeacher ? editorView({ assignmentId: r.id }) : navigate("#/");
     case "assignment":
@@ -89,20 +96,97 @@ window.addEventListener("session-expired", (e) => {
 
 // ---------- Yuqori panel ----------
 
+const initials = (name) =>
+  (name || "?")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+const roleLabel = (role) => (role === "teacher" ? "O'qituvchi" : "O'quvchi");
+
 function updateTopbar() {
   const user = session.user;
   document.getElementById("topbar").hidden = !user;
   if (user) {
-    document.getElementById("user-chip").textContent = `${user.fullName} · ${user.role === "teacher" ? "o'qituvchi" : "o'quvchi"}`;
+    document.getElementById("account-avatar").textContent = initials(user.fullName);
+    document.getElementById("account-name").textContent = user.fullName;
   }
 }
 
-document.getElementById("logout-btn").addEventListener("click", () => {
-  if (leaveGuard && !leaveGuard()) return;
+function logout() {
+  if (leaveGuard && !leaveGuard()) return false;
   leaveGuard = null;
   session.clear();
   navigate("#/login");
-});
+  return true;
+}
+
+function accountDialog() {
+  const user = session.user;
+  return openDialog(
+    html`<div class="dialog-body form">
+      <div class="account-head">
+        <span class="avatar avatar-lg">${initials(user.fullName)}</span>
+        <div>
+          <div style="font-weight:700;font-size:1.1rem">${user.fullName}</div>
+          <div class="muted small">@${user.username} · ${roleLabel(user.role)}</div>
+        </div>
+      </div>
+      <details class="account-section">
+        <summary>Parolni o'zgartirish</summary>
+        <form class="form" id="password-form" novalidate style="margin-top:.75rem">
+          <div class="field">
+            <label for="current-password">Hozirgi parol</label>
+            <input id="current-password" type="password" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="new-password">Yangi parol</label>
+            <input id="new-password" type="password" autocomplete="new-password">
+            <span class="hint">Kamida 6 ta belgi. Boshqa qurilmalardagi kirishlar bekor bo'ladi.</span>
+          </div>
+          <div class="form-error" id="password-error" hidden></div>
+          <button type="submit" class="btn">Parolni saqlash</button>
+        </form>
+      </details>
+      <div class="dialog-actions" style="justify-content:space-between">
+        <button type="button" class="btn btn-danger" id="logout">Chiqish</button>
+        <button type="button" class="btn btn-ghost" data-cancel>Yopish</button>
+      </div>
+    </div>`,
+    (dialog, close) => {
+      dialog.querySelector("#logout").addEventListener("click", () => {
+        close(null);
+        logout();
+      });
+      const form = dialog.querySelector("#password-form");
+      const errorBox = dialog.querySelector("#password-error");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorBox.hidden = true;
+        try {
+          const result = await withBusy(form.querySelector("button"), () =>
+            api("/auth/password", {
+              method: "POST",
+              body: {
+                currentPassword: dialog.querySelector("#current-password").value,
+                newPassword: dialog.querySelector("#new-password").value,
+              },
+            })
+          );
+          session.set(result.token, result.user);
+          close(null);
+          toast("Parol o'zgartirildi");
+        } catch (error) {
+          errorBox.textContent = error.message;
+          errorBox.hidden = false;
+        }
+      });
+    }
+  );
+}
+
+document.getElementById("account-btn").addEventListener("click", accountDialog);
 
 // ---------- Kirish va ro'yxatdan o'tish ----------
 

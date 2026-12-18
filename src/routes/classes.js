@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const express = require("express");
+const bcrypt = require("bcryptjs");
 const { Class, Assignment, Submission, User } = require("../models");
 const { badRequest, notFound, conflict } = require("../errors");
 const { requireText, str } = require("../validate");
@@ -100,6 +101,21 @@ router.delete("/:id", requireRole("teacher"), async (req, res) => {
   await Assignment.deleteMany({ class: cls._id });
   await cls.deleteOne();
   res.json({ ok: true });
+});
+
+// O'quvchi parolini unutsa: o'qituvchi yangi vaqtinchalik parol beradi.
+router.post("/:id/students/:studentId/reset-password", requireRole("teacher"), async (req, res) => {
+  const cls = await ownClass(req.params.id, req.user);
+  if (!cls.students.some((s) => String(s) === req.params.studentId)) throw notFound("O'quvchi bu sinfda emas");
+  const student = await User.findOne({ _id: req.params.studentId, role: "student" });
+  if (!student) throw notFound("O'quvchi topilmadi");
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  let password = "";
+  for (let i = 0; i < 8; i++) password += alphabet[crypto.randomInt(alphabet.length)];
+  student.password = await bcrypt.hash(password, 10);
+  student.tokenVersion = (student.tokenVersion || 0) + 1;
+  await student.save();
+  res.json({ username: student.username, password });
 });
 
 router.delete("/:id/students/:studentId", requireRole("teacher"), async (req, res) => {

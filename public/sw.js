@@ -1,6 +1,6 @@
 // Service worker: ilova qobig'ini (HTML, CSS, JS, ikonkalar) keshlaydi, shunda u tez ochiladi
 // va internet bo'lmaganda ham ochiladi. Ma'lumotlar (/api) hech qachon keshlanmaydi.
-const CACHE = "hc-shell-v1";
+const CACHE = "hc-shell-v2";
 const SHELL = [
   "/",
   "/index.html",
@@ -12,6 +12,8 @@ const SHELL = [
   "/js/student.js",
   "/js/editor.js",
   "/js/submission.js",
+  "/js/study.js",
+  "/js/generators.js",
   "/manifest.webmanifest",
   "/icons/favicon.svg",
   "/icons/icon-192.png",
