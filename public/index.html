@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uyga vazifa</title>
+  <meta name="description" content="Uyga vazifalarni avtomatik tekshiradigan ilova">
+  <meta name="theme-color" content="#2f5bd3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121722" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Uyga vazifa">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar" hidden>
+    <a href="#/" class="brand">
+      <img src="/icons/favicon.svg" alt="" width="28" height="28">
+      <span>Uyga vazifa</span>
+    </a>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="install-btn" hidden>Ilovani o'rnatish</button>
+      <span class="user-chip" id="user-chip"></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="logout-btn">Chiqish</button>
+    </div>
+  </header>
+  <div class="offline-banner" id="offline-banner" hidden>Internet yo'q. Ulanish tiklanganda davom etasiz.</div>
+  <main id="app" class="container" tabindex="-1">
+    <p class="loading">Yuklanmoqda…</p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript>Ilova ishlashi uchun JavaScript yoqilgan bo'lishi kerak.</noscript>
+</body>
+</html>
