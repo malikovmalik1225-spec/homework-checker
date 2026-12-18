@@ -26,7 +26,7 @@ function joinCard() {
     <label for="join-code" style="font-weight:600">Sinfga qo'shilish</label>
     <p class="muted small" style="margin:.2rem 0 .6rem">O'qituvchingiz bergan 6 belgili kodni kiriting.</p>
     <div class="btn-row" style="flex-wrap:nowrap">
-      <input id="join-code" type="text" maxlength="10" placeholder="Masalan: K7M2QX" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+      <input id="join-code" type="text" maxlength="10" placeholder="Masalan: K7M2QX" autocapitalize="characters" autocomplete="off" spellcheck="false" class="code-input">
       <button type="submit" class="btn">Qo'shilish</button>
     </div>
   </form>`;

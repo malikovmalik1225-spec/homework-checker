@@ -151,7 +151,7 @@ function authView(mode) {
               ? ""
               : html`<div class="field" id="class-code-field">
                   <label for="classCode">Sinf kodi <span class="muted">(ixtiyoriy)</span></label>
-                  <input id="classCode" name="classCode" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="10" placeholder="Masalan: K7M2QX">
+                  <input id="classCode" name="classCode" class="code-input" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="10" placeholder="Masalan: K7M2QX">
                   <span class="hint">Kodni o'qituvchingiz beradi. Keyinroq ham kiritish mumkin.</span>
                 </div>`}
             <div class="form-error" id="auth-error" hidden></div>
